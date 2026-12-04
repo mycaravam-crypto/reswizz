@@ -55,13 +55,13 @@ pub fn assess(samples: &[Sample]) -> Assessment {
         .map(point)
         .fold((0.0, 0.0), |(sx, sy), (x, y)| (sx + x, sy + y));
     let (mx, my) = (sum_x / n, sum_y / n);
-    let (xx, yy, xy) = samples.iter().map(point).fold(
-        (0.0, 0.0, 0.0),
-        |(xx, yy, xy), (x, y)| {
+    let (xx, yy, xy) = samples
+        .iter()
+        .map(point)
+        .fold((0.0, 0.0, 0.0), |(xx, yy, xy), (x, y)| {
             let (dx, dy) = (x - mx, y - my);
             (xx + dx * dx, yy + dy * dy, xy + dx * dy)
-        },
-    );
+        });
     let slope = xy / xx;
     let r_squared = if yy > 0.0 {
         (xy * xy / (xx * yy)).clamp(0.0, 1.0)
@@ -124,10 +124,7 @@ mod tests {
             series(|i| i.min(20) * 1024 * 1024),
             series(|i| (i % 10) * 1024 * 1024),
         ] {
-            assert!(matches!(
-                assess(&samples),
-                Assessment::NoSustainedGrowth(_)
-            ));
+            assert!(matches!(assess(&samples), Assessment::NoSustainedGrowth(_)));
         }
     }
 
